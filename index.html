@@ -71,7 +71,35 @@ main>section>:is(h1,h2){font-size:clamp(32px,7.9vw,50px)}
 <div class="barRight"><a href="#contact">Contact</a><a class="primary" href="#ai">Start a project</a></div>
 <button id="navToggle" aria-expanded="false" aria-controls="links">Menu</button></nav></header>
 <main>
-<section id="engineering"><div data-art="mail"></div><h1>Integrate <span>tonight</span></h1>
+<style>
+#nt-intro{position:relative;overflow:hidden;min-height:620px;padding:100px 5% 70px;isolation:isolate;border-bottom:1px solid #24292e}
+#nt-intro:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 60%,#102c3c 0%,transparent 58%),linear-gradient(#000,#05080a)}
+#nt-intro .nt-grid{position:absolute;inset:45% -20% -60%;z-index:-1;background-image:linear-gradient(#77c9f51a 1px,transparent 1px),linear-gradient(90deg,#77c9f51a 1px,transparent 1px);background-size:48px 48px;transform:perspective(480px) rotateX(55deg);mask-image:radial-gradient(ellipse,#000,transparent 65%);animation:nt-grid 8s linear infinite}
+@keyframes nt-grid{to{background-position:0 48px}}
+#nt-intro h1{font-size:clamp(48px,7vw,110px);line-height:1;max-width:1050px;margin:25px auto;letter-spacing:-.075em}
+#nt-intro h1 span{color:#9ddcff}
+#nt-intro .nt-label{color:#a9dfff;font:12px monospace;letter-spacing:.18em}
+#nt-intro .nt-orbits{width:min(100%,760px);margin:38px auto 0;display:block;overflow:visible}
+#nt-intro .nt-orbitline{stroke-dasharray:8 15;animation:nt-flow 6s linear infinite}
+@keyframes nt-flow{to{stroke-dashoffset:-138}}
+#nt-intro .nt-core{transform-origin:360px 105px;animation:nt-hover 5s ease-in-out infinite}
+@keyframes nt-hover{50%{transform:translateY(-8px)}}
+#nt-capabilities{width:min(90%,1320px);margin:auto;text-align:left}
+#nt-capabilities .nt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#252c32;border:1px solid #252c32;border-radius:24px;overflow:hidden;margin-top:40px}
+#nt-capabilities article{background:#080b0e;padding:35px;transition:background .3s,transform .3s;min-height:230px}
+#nt-capabilities article:hover{background:#10202a}
+#nt-capabilities article span{font:12px monospace;color:#92d6ff}
+#nt-capabilities h3{font-size:25px;letter-spacing:-.04em;font-weight:500;margin:22px 0 12px}
+#nt-capabilities article p{color:#aab3ba;line-height:1.6;margin:0}
+#nt-capabilities h2{max-width:850px}
+#nt-capabilities>p{margin-left:0}
+@media(max-width:800px){#nt-intro{min-height:auto;padding:75px 0 45px}#nt-capabilities .nt-cards{grid-template-columns:1fr}#nt-capabilities article{min-height:0;padding:26px}#nt-intro .actions{flex-wrap:wrap}}
+</style>
+<section id="nt-intro" aria-labelledby="nt-intro-title"><div class="nt-grid" aria-hidden="true"></div><div class="nt-label">NORTRIVE TECHNOLOGIES / ENGINEERING FOR THE DIGITAL WORLD</div><h1 id="nt-intro-title">Build smarter.<br><span>Move securely.</span></h1><p>We bring software engineering, cybersecurity and intelligent automation together to turn ambitious ideas into dependable digital products.</p><div class="actions"><a class="primary" href="#ai">Start your project ↗</a><a href="#services">Explore our services ↓</a></div>
+<svg class="nt-orbits" viewBox="0 0 720 210" role="img" aria-label="Animated illustration connecting software, security and automation"><g fill="none" stroke="#37566b"><path d="M80 105H640"/><ellipse cx="360" cy="105" rx="235" ry="82"/><ellipse cx="360" cy="105" rx="170" ry="58"/></g><g fill="none" stroke="#a0dcff" stroke-width="2" class="nt-orbitline"><ellipse cx="360" cy="105" rx="235" ry="82"/><path d="M80 105H640"/></g><g fill="#101a22" stroke="#54758b"><rect x="36" y="80" width="140" height="50" rx="12"/><rect x="544" y="80" width="140" height="50" rx="12"/></g><g fill="#c9e8f8" font-size="14" text-anchor="middle" font-family="monospace"><text x="106" y="110">SOFTWARE</text><text x="614" y="110">AUTOMATION</text></g><g class="nt-core"><path d="M360 42 415 74 415 136 360 168 305 136 305 74Z" fill="#142b3a" stroke="#a2dcff" stroke-width="2"/><path d="M360 64 395 84 395 126 360 146 325 126 325 84Z" fill="#071018" stroke="#5d9cbd"/><path d="M345 105l10 10 21-23" fill="none" stroke="#d2f0ff" stroke-width="4" stroke-linecap="round"/><text x="360" y="190" fill="#a2dcff" font-family="monospace" font-size="12" text-anchor="middle">SECURITY BY DESIGN</text></g></svg></section>
+<section id="nt-capabilities"><div class="nt-label" style="color:#9ddcff;font:12px monospace;letter-spacing:.14em">01 / OUR CAPABILITIES</div><h2>One technology partner.<br>Every stage of your product.</h2><p>From discovery to delivery, we shape each engagement around your requirements, budget and measurable acceptance criteria.</p><div class="nt-cards"><article><span>01 / NORTRIVE</span><h3>Software engineering</h3><p>Responsive websites, mobile experiences, APIs and custom business systems built around real workflows.</p></article><article><span>02 / NORTRIVE</span><h3>Cybersecurity</h3><p>Scoped security assessments, access reviews, secure architecture and practical remediation.</p></article><article><span>03 / NORTRIVE</span><h3>AI & automation</h3><p>Intelligent assistants, document processing, workflow orchestration and human-reviewed automation.</p></article><article><span>04 / NORTRIVE</span><h3>Cloud & DevOps</h3><p>Deployment pipelines, infrastructure planning, observability and backup strategies.</p></article><article><span>05 / NORTRIVE</span><h3>Product design</h3><p>User journeys, prototypes, accessible interfaces and consistent visual systems.</p></article><article><span>06 / NORTRIVE</span><h3>Digital growth</h3><p>Landing pages, campaign assets, analytics and content production aligned with business goals.</p></article></div></section>
+
+<section id="engineering"><div data-art="mail"></div><h2>Explore our <span style="color:#9ddcff">engineering</span></h2>
 <p>NORTRIVE Technologies builds secure software and automates business workflows.<br>Explore our code examples or <a style="color:#c1a6ff" href="#services">browse all services ↓</a></p>
 <style>
 #ntCode{--unit:clamp(14px,1.12vw,19px);width:min(80vw,1350px);margin:clamp(36px,3.9vw,68px) auto 0;text-align:left;font:var(--unit)/1.45 Inter,Arial,sans-serif;color:white}
