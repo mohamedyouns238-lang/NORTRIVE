@@ -1,16 +1,12 @@
 {
   "rules": {
-    "quotationAdmins": {
-      ".read": false,
-      ".write": false
-    },
     "quotations": {
       "$uid": {
-        ".read": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
+        ".read": "(auth != null && auth.token.email_verified == true && auth.token.email == 'mohamedyouns238@gmail.com') || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
         "$project": {
           "$quote": {
-            ".write": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) && !data.exists() && newData.exists() && root.child('projects').child($uid).child($project).exists()",
-            ".validate": "newData.hasChildren(['amountCents','scope','created'])",
+            ".write": "(auth != null && auth.token.email_verified == true && auth.token.email == 'mohamedyouns238@gmail.com') && !data.exists() && newData.exists() && root.child('projects').child($uid).child($project).exists()",
+            ".validate": "newData.hasChildren(['amountCents','scope','created']) && newData.parent().parent().parent().parent().child('activeQuotations').child($uid).child($project).val() == $quote",
             "amountCents": {
               ".validate": "newData.isNumber() && newData.val() >= 2000 && newData.val() <= 100000000 && newData.val() % 1 == 0"
             },
@@ -29,10 +25,10 @@
     },
     "quotationDecisions": {
       "$uid": {
-        ".read": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
+        ".read": "(auth != null && auth.token.email_verified == true && auth.token.email == 'mohamedyouns238@gmail.com') || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
         "$project": {
           "$quote": {
-            ".write": "(auth != null && auth.token.email_verified == true && auth.uid == $uid) && !data.exists() && newData.exists() && root.child('quotations').child($uid).child($project).child($quote).exists() && root.child('activeQuotations').child($uid).child($project).val() == $quote",
+            ".write": "(auth != null && auth.token.email_verified == true && auth.uid == $uid) && !data.exists() && newData.exists() && root.child('quotations').child($uid).child($project).child($quote).exists() && root.child('activeQuotations').child($uid).child($project).val() == $quote && auth.token.email != 'mohamedyouns238@gmail.com'",
             ".validate": "newData.hasChildren(['status','created'])",
             "status": {
               ".validate": "newData.val() == 'Accepted' || newData.val() == 'Rejected'"
@@ -49,10 +45,10 @@
     },
     "activeQuotations": {
       "$uid": {
-        ".read": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
+        ".read": "(auth != null && auth.token.email_verified == true && auth.token.email == 'mohamedyouns238@gmail.com') || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
         "$project": {
-          ".write": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) && newData.isString() && root.child('projects').child($uid).child($project).exists()",
-          ".validate": "newData.isString() && newData.parent().parent().parent().child('quotations').child($uid).child($project).child(newData.val()).exists()"
+          ".write": "(auth != null && auth.token.email_verified == true && auth.token.email == 'mohamedyouns238@gmail.com') && newData.isString() && root.child('projects').child($uid).child($project).exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[-_0-9A-Za-z]{20}$/) && !root.child('quotations').child($uid).child($project).child(newData.val()).exists() && newData.isString() && newData.parent().parent().parent().child('quotations').child($uid).child($project).child(newData.val()).exists()"
         }
       }
     }
