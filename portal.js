@@ -18,17 +18,32 @@ function action(parent,label,fn){
  const b=el(parent,'button',label);b.type='button';b.onclick=()=>run(b,fn);return b
 }
 function account(){
- panel.innerHTML='<form><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Site password<input name="pass" type="password" required minlength="8" autocomplete="current-password"></label><button>Sign in</button></form>';
- const form=panel.querySelector('form'),{email,pass}=form.elements;
- form.onsubmit=e=>{e.preventDefault();run(form.querySelector('button'),()=>signInWithEmailAndPassword(auth,email.value.trim(),pass.value))};
- action(form,'Create account',async()=>{
- if(!form.reportValidity())return;
- const {user}=await createUserWithEmailAndPassword(auth,email.value.trim(),pass.value);
- await sendEmailVerification(user);notice('Check your inbox to verify your email. Then refresh this page.')
- });
- action(form,'Reset password',async()=>{if(!email.reportValidity())return;await sendPasswordResetEmail(auth,email.value.trim());notice('If this email has an account, check your inbox for a reset link.')});
+ panel.innerHTML='<h2>Sign in</h2><form><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Password<input name="pass" type="password" required autocomplete="current-password"></label><small hidden>Choose a separate password of at least 8 characters.</small><button type="submit">Sign in</button></form>';
+ const form=panel.querySelector('form'),{email,pass}=form.elements,submit=form.querySelector('button');
+ let creating=false;
+ const change=el(form,'button','Create account');change.type='button';
+ const reset=action(form,'Forgot password?',async()=>{if(!email.reportValidity())return;await sendPasswordResetEmail(auth,email.value.trim());notice('If this email has an account, check your inbox for a reset link.')});
+ reset.className='reset';
+ change.onclick=()=>{
+  if(submit.disabled)return;
+  creating=!creating;notice('');
+  panel.querySelector('h2').textContent=submit.textContent=creating?'Create account':'Sign in';
+  change.textContent=creating?'Back to sign in':'Create account';
+  reset.hidden=creating;form.querySelector('small').hidden=!creating;
+  pass.value='';pass.autocomplete=creating?'new-password':'current-password';
+  if(creating)pass.minLength=8;else pass.removeAttribute('minlength');
+  (email.value?pass:email).focus()
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();if(submit.disabled)return;
+  run(submit,async()=>{
+   if(!creating)return signInWithEmailAndPassword(auth,email.value.trim(),pass.value);
+   const {user}=await createUserWithEmailAndPassword(auth,email.value.trim(),pass.value);
+   try{await sendEmailVerification(user);notice('Check your inbox to verify your email. Then refresh this page.')}
+   catch{notice('Account created. Use Send verification email to request a new link.')}
+  })
+ };
  if(GOOGLE_ENABLED)action(form,'Continue with Google',()=>signInWithPopup(auth,new GoogleAuthProvider()));
- el(form,'small','Use a separate password for NORTRIVE, at least 8 characters.');
 }
 function application(user){
  const form=document.querySelector('#apply').content.cloneNode(true).querySelector('form');
@@ -49,7 +64,7 @@ function application(user){
  }
 }
 function card(parent,type,item,uid){
- const box=el(parent,'article');el(box,'small',type.toUpperCase()+' · '+new Date(item.created).toLocaleDateString());
+ const box=el(parent,'article');el(box,'small',type.toUpperCase()+' · '+(typeof item.created==='number'?new Date(item.created).toLocaleDateString():'Just submitted'));
  el(box,'h3',item.name+' · '+item.area);const status=el(box,'strong',item.status);
  if(!uid)return;
  el(box,'p',item.email);el(box,'p',item.note);
@@ -64,10 +79,10 @@ function card(parent,type,item,uid){
 }
 let version=0;
 async function render(user){
- const v=++version;panel.replaceChildren();notice('');
+ document.getElementById('retryPortal')?.remove();const v=++version;panel.replaceChildren();notice('');
  document.querySelector('a[href="login.html"]').textContent=user?'Account':'Login';
  if(!user){
- if(!login)el(panel,'p','Sign in or create an account to submit your '+(partner?'proposal.':'application.'));
+ 
  return account()
  }
  el(panel,'small',user.email);action(panel,'Sign out',()=>signOut(auth));
