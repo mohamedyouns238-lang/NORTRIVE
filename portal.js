@@ -1,6 +1,6 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,GithubAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getDatabase,get,set,ref,serverTimestamp,onValue,push} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import {getDatabase,get,set,ref,serverTimestamp,onValue,push,update} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const app=initializeApp({...{apiKey:"AIzaSyBEEOChSWK5OvDjuV6h97ZclIUliqEYub8",authDomain:"nortrive-ab010.firebaseapp.com",projectId:"nortrive-ab010",storageBucket:"nortrive-ab010.firebasestorage.app",messagingSenderId:"337127050732",appId:"1:337127050732:web:ba06d669193b2d0e2944c9"},databaseURL:"https://nortrive-ab010-default-rtdb.europe-west1.firebasedatabase.app"});
 const auth=getAuth(app),db=getDatabase(app),path=x=>ref(db,x);
 const kind=document.body.dataset.page,login=kind==='login',partner=kind==='partnerships';
@@ -168,7 +168,7 @@ function quotationPanel(parent,user,admin,uid,id){
  const cents=Math.round(Number(amount.value)*100);
  if(!Number.isSafeInteger(cents)||cents<2000||cents>100000000||!scope.value.trim())throw Error('Invalid quotation');
  if(!confirm('Issue quotation in USD?'))return;
- await set(push(path(base)),{amountCents:cents,scope:scope.value.trim(),created:serverTimestamp()});form.reset();
+ const quote=push(path(base));await update(path(''),{[base+'/'+quote.key]:{amountCents:cents,scope:scope.value.trim(),created:serverTimestamp()},['activeQuotations/'+uid+'/'+id]:quote.key});form.reset();
  });
  }
  watch(base,quotes=>{
@@ -178,9 +178,10 @@ function quotationPanel(parent,user,admin,uid,id){
  const state=el(item,'p');const controls=el(item,'div');
  watch('quotationDecisions/'+uid+'/'+id+'/'+qid,decision=>{
  const status=decision.status;state.textContent=status||tr('Pending','انتظار الموافقة');controls.replaceChildren();
- if(!admin&&!status)for(const choice of ['Accepted','Rejected'])action(controls,choice,async()=>{
+ watch('activeQuotations/'+uid+'/'+id,active=>{controls.replaceChildren();if(!status&&active!==qid){state.textContent=tr('Superseded','عرض سابق');return;}if(!admin&&!status)for(const choice of ['Accepted','Rejected'])action(controls,choice,async()=>{
  if(confirm(choice+'?'))await set(path('quotationDecisions/'+uid+'/'+id+'/'+qid),{status:choice,created:serverTimestamp()});
  });
+ },item);
  },item);
  }
  },section);
