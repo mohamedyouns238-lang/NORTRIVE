@@ -51,6 +51,34 @@
           ".validate": "newData.isString() && newData.val().matches(/^[-_0-9A-Za-z]{20}$/) && !root.child('quotations').child($uid).child($project).child(newData.val()).exists() && newData.isString() && newData.parent().parent().parent().child('quotations').child($uid).child($project).child(newData.val()).exists()"
         }
       }
+    },
+    "pricing": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'mohamedyouns238@gmail.com' && newData.exists() && $id.matches(/^[-_a-zA-Z0-9]{1,120}$/)",
+        ".validate": "newData.hasChildren(['name','nameAr','cents','monthly','sale','until']) && (!data.exists() || newData.child('name').val() == data.child('name').val()) && ((newData.child('sale').val() == 0 && newData.child('until').val() == 0) || (newData.child('sale').val() >= 2000 && newData.child('sale').val() < newData.child('cents').val() && newData.child('until').val() > now))",
+        "$other": {
+          ".validate": false
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "nameAr": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "monthly": {
+          ".validate": "newData.isBoolean()"
+        },
+        "sale": {
+          ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "until": {
+          ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 8640000000000000"
+        },
+        "cents": {
+          ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 2000 && newData.val() <= 100000000"
+        }
+      }
     }
   }
 }
