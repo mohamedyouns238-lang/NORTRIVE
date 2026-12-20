@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "quotationAdmins": {
+      ".read": false,
+      ".write": false
+    },
+    "quotations": {
+      "$uid": {
+        ".read": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
+        "$project": {
+          "$quote": {
+            ".write": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) && !data.exists() && newData.exists() && root.child('projects').child($uid).child($project).exists()",
+            ".validate": "newData.hasChildren(['amountCents','scope','created'])",
+            "amountCents": {
+              ".validate": "newData.isNumber() && newData.val() >= 2000 && newData.val() <= 100000000 && newData.val() % 1 == 0"
+            },
+            "scope": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2500"
+            },
+            "created": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "quotationDecisions": {
+      "$uid": {
+        ".read": "(auth != null && auth.token.email_verified == true && root.child('quotationAdmins').child(auth.uid).val() == true) || (auth != null && auth.token.email_verified == true && auth.uid == $uid)",
+        "$project": {
+          "$quote": {
+            ".write": "(auth != null && auth.token.email_verified == true && auth.uid == $uid) && !data.exists() && newData.exists() && root.child('quotations').child($uid).child($project).child($quote).exists()",
+            ".validate": "newData.hasChildren(['status','created'])",
+            "status": {
+              ".validate": "newData.val() == 'Accepted' || newData.val() == 'Rejected'"
+            },
+            "created": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
