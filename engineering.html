@@ -622,11 +622,11 @@ form.onsubmit=e=>{e.preventDefault();test(input.value,new Date())};
  ];
  const tools=document.createElement('div');
 tools.id='briefTools';
-tools.innerHTML='<button type="button" class="primary">Copy brief</button><a href="https://www.facebook.com/1542553448934639" target="_blank" rel="noopener noreferrer">Open Facebook ↗</a><span role="status">Your draft stays in this tab. Copy and paste it into a private message to send it.</span>';
+tools.innerHTML='<button type="button" class="primary">Copy brief</button><a href="index.html#contact" target="_blank" rel="noopener noreferrer">Contact NORTRIVE ↗</a><span role="status">Your draft stays in this tab. Copy and paste it into a private message to send it.</span>';
 box.after(tools);
 tools.querySelector('button').onclick=async()=>{
 const message=tools.querySelector('span');
-try{await navigator.clipboard.writeText(contents());message.textContent='Copied. Paste your brief into a private message on our Facebook page.'}
+try{await navigator.clipboard.writeText(contents());message.textContent='Copied. Paste your brief into a new message in your NORTRIVE account.'}
 catch{message.textContent='Copy unavailable. Use Download to save your brief.'}};
 const contents=()=>title.value+'\n\n'+body.value;
  function sync(){drafts[mode.selectedIndex]=[title.value,body.value];preview.textContent=contents();const n=(contents().match(/\S+/g)||[]).length;get('output').textContent=n+' word'+(n===1?'':'s')}
@@ -735,9 +735,9 @@ const b=document.createElement('button');b.type='button';b.dataset.dc=i;b.innerH
 <details><summary>What happens after launch?</summary><p>We can agree on maintenance, monitoring and feature updates as part of the project. Support hours and response times depend on that agreement.</p></details>
 </section>
 <section id="contact"><div data-art="mail"></div><h2>What are you building?</h2><p>Tell us about your project in Arabic or English.<br>Start with a brief or message NORTRIVE Technologies directly.</p>
-<div class="actions"><a class="primary" href="https://www.facebook.com/1542553448934639" target="_blank" rel="noopener noreferrer">Contact us on Facebook ↗</a><a href="#ai">Write a project brief</a></div>
-<small>Send a private message through the page. Please leave out passwords and sensitive data.</small></section></main>
-<footer class="end"><span>© 2026 NORTRIVE Technologies</span><a href="#services">Services</a><a href="#work">Portfolio</a><a href="#company">Company</a><a href="#questions">FAQ</a><a href="https://www.facebook.com/1542553448934639">Facebook ↗</a><a href="#home">Back to top ↑</a></footer>
+<div class="actions"><a class="primary" href="index.html#contact" target="_blank" rel="noopener noreferrer">Contact NORTRIVE ↗</a><a href="#ai">Write a project brief</a></div>
+<small>Send a private message through your NORTRIVE account. Please leave out passwords and sensitive data.</small></section></main>
+<footer class="end"><span>© 2026 NORTRIVE Technologies</span><a href="#services">Services</a><a href="#work">Portfolio</a><a href="#company">Company</a><a href="#questions">FAQ</a><a href="index.html#contact">Contact NORTRIVE ↗</a><a href="#home">Back to top ↑</a></footer>
 <script>
 (()=>{
 const toggle=document.querySelector('#navToggle'),links=document.querySelector('#links'),menus=[...links.querySelectorAll('details')];
