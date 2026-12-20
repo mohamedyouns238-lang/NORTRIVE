@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,GithubAuthProvider,TwitterAuthProvider,OAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,GithubAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getDatabase,get,set,ref,serverTimestamp,onValue,push} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const app=initializeApp({...{apiKey:"AIzaSyBEEOChSWK5OvDjuV6h97ZclIUliqEYub8",authDomain:"nortrive-ab010.firebaseapp.com",projectId:"nortrive-ab010",storageBucket:"nortrive-ab010.firebasestorage.app",messagingSenderId:"337127050732",appId:"1:337127050732:web:ba06d669193b2d0e2944c9"},databaseURL:"https://nortrive-ab010-default-rtdb.europe-west1.firebasedatabase.app"});
 const auth=getAuth(app),db=getDatabase(app),path=x=>ref(db,x);
@@ -29,9 +29,7 @@ const arMessages={
 }
 const providerOptions=[
  ['google','Google',()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p}],
- ['github','GitHub',()=>{const p=new GithubAuthProvider();p.addScope('user:email');return p}],
- ['apple','Apple',()=>{const p=new OAuthProvider('apple.com');p.addScope('email');return p}],
- ['twitter','X',()=>new TwitterAuthProvider()]
+ ['github','GitHub',()=>{const p=new GithubAuthProvider();p.addScope('user:email');return p}]
 ]
 function account(){
  const shell=el(panel,'div');shell.className='access-options';shell.dir=rtl?'rtl':'ltr';shell.lang=rtl?'ar':'en'
