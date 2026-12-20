@@ -158,6 +158,33 @@ function newProject(parent,user){
  note.value='';box.open=false;history.replaceState(null,'',location.pathname);notice(tr('Message sent. Open your conversation to see replies.','تم إرسال رسالتك. افتح المحادثة لمتابعة الردود.'))
  })
 }
+function quotationPanel(parent,user,admin,uid,id){
+ const section=el(parent,'section');el(section,'h3',tr('Final quotations','عروض الأسعار النهائية'));
+ const base='quotations/'+uid+'/'+id, list=el(section,'div');
+ if(admin){
+ const form=el(section,'form'),amount=field(form,tr('USD amount','المبلغ بالدولار'),'input',20),scope=field(form,tr('Scope','نطاق العمل'),'textarea',2500);
+ amount.type='number';amount.min='20';amount.max='1000000';amount.step='0.01';
+ saveForm(form,tr('Issue quotation','إصدار عرض سعر'),async()=>{
+ const cents=Math.round(Number(amount.value)*100);
+ if(!Number.isSafeInteger(cents)||cents<2000||cents>100000000||!scope.value.trim())throw Error('Invalid quotation');
+ if(!confirm('Issue quotation in USD?'))return;
+ await set(push(path(base)),{amountCents:cents,scope:scope.value.trim(),created:serverTimestamp()});form.reset();
+ });
+ }
+ watch(base,quotes=>{
+ list.replaceChildren();
+ for(const [qid,q] of Object.entries(quotes).sort((a,b)=>b[1].created-a[1].created)){
+ const item=el(list,'article');el(item,'strong',new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(q.amountCents/100));el(item,'p',q.scope);el(item,'small',date(q.created));
+ const state=el(item,'p');const controls=el(item,'div');
+ watch('quotationDecisions/'+uid+'/'+id+'/'+qid,decision=>{
+ const status=decision.status;state.textContent=status||tr('Pending','انتظار الموافقة');controls.replaceChildren();
+ if(!admin&&!status)for(const choice of ['Accepted','Rejected'])action(controls,choice,async()=>{
+ if(confirm(choice+'?'))await set(path('quotationDecisions/'+uid+'/'+id+'/'+qid),{status:choice,created:serverTimestamp()});
+ });
+ },item);
+ }
+ },section);
+}
 function threads(parent,user,admin){
  const search=el(parent,'input');search.type='search';search.placeholder=tr('Search messages, names or services','بحث بالرسالة أو الاسم أو الخدمة')
  const summary=el(parent,'p'),list=el(parent,'div'),nodes=new Map()
@@ -182,6 +209,7 @@ function threads(parent,user,admin){
  if(confirm(decision+' — '+item.name+'?'))await set(path('projects/'+key+'/status'),decision)
  })
  }
+ quotationPanel(box,user,admin,uid,id);
  const timeline=el(box,'div'),form=el(box,'form'),reply=field(form,tr('Reply','اكتب ردك'),'textarea',2500)
  const route='conversations/'+key
  watch(route,rows=>{
