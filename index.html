@@ -49,7 +49,7 @@ main>section>p{color:#a4a4a8;line-height:1.5;font-size:clamp(16px,1.43vw,25px);m
 #company h2{margin:0}
 #company strong{color:white;font-weight:500}
 .end{padding:32px 0 55px;border-top:1px solid #202021;color:#aaa;font-size:14px;flex-wrap:wrap}
-@media(max-width:920px){
+@media(max-width:1180px){
 #topbar nav,main,.end{width:91%}
 #navToggle{display:block;padding:12px 4px}
 #links{display:none;position:absolute;inset:100% 0 auto;background:#080808;padding:20px 5%;border-bottom:1px solid #222;max-height:80vh;overflow:auto}
@@ -140,14 +140,47 @@ main>section>:is(h1,h2){font-size:clamp(32px,7.9vw,50px)}
 .nt-cubie .bottom{background:#050505}
 #nt-intro:before{background:radial-gradient(ellipse at 75% 48%,#222 0%,#080808 32%,#000 65%)}
 #nt-intro .nt-grid{opacity:.25}
-</style><section id="nt-intro" aria-labelledby="nt-intro-title"><div class="nt-grid" aria-hidden="true"></div><div><h1 id="nt-intro-title">NORTRIVE<span lang="ar" dir="rtl">نورتريف</span></h1><p class="founder-role">Cybersecurity &amp; Technology Solutions <a href="#company">NORTRIVE Technologies</a></p><div class="actions"><a class="primary" href="#ai">Start your project ↗</a><a href="#nt-capabilities">Discover NORTRIVE ↓</a></div></div><div class="nt-cube-stage" role="img" aria-label="Black Rubik-style cube with rotating layers"><div class="nt-cube" id="nt-rubik"></div></div><style>
+</style><section id="nt-intro" aria-labelledby="nt-intro-title"><div class="nt-grid" aria-hidden="true"></div><div><h1 id="nt-intro-title">NORTRIVE<span lang="ar" dir="rtl">نورتريف</span></h1><p class="founder-role">We build web and mobile apps, secure your infrastructure, and automate daily work with AI.</p><div class="actions"><a class="primary" href="#ai">Start your project ↗</a><a href="#nt-capabilities">Explore services ↓</a></div></div><div class="nt-cube-stage"><button id="motionSwitch" type="button" hidden aria-controls="nt-rubik">Pause motion</button><div class="nt-cube" id="nt-rubik" role="img" aria-label="Black Rubik-style cube with rotating layers"></div></div><style>
 #nt-rubik{animation:nt-rubik-view 18s ease-in-out infinite;transform:rotateX(-25deg) rotateY(-35deg) scale(1.65)}
 #nt-rubik .nt-cubie{animation:none;transition:transform .85s cubic-bezier(.65,0,.35,1);width:40px;height:40px;left:-20px;top:-20px}
 #nt-rubik .nt-cubie i{border-radius:3px;border:1px solid #3c3c3c;box-shadow:inset 0 0 0 2px #080808,inset 0 1px 1px #ffffff20}
 #nt-rubik .front{transform:translateZ(20px)}#nt-rubik .back{transform:rotateY(180deg) translateZ(20px)}#nt-rubik .right{transform:rotateY(90deg) translateZ(20px)}#nt-rubik .left{transform:rotateY(-90deg) translateZ(20px)}#nt-rubik .top{transform:rotateX(90deg) translateZ(20px)}#nt-rubik .bottom{transform:rotateX(-90deg) translateZ(20px)}
 @keyframes nt-rubik-view{0%,100%{transform:rotateX(-25deg) rotateY(-35deg) scale(1.65)}50%{transform:rotateX(-32deg) rotateY(55deg) scale(1.65)}}
 </style><script>
-(()=>{const root=document.getElementById('nt-rubik');if(!root)return;const pieces=[];const I=[1,0,0,0,1,0,0,0,1];const mul=(a,b)=>Array.from({length:9},(_,i)=>{let j=Math.floor(i/3)*3,k=i%3;return a[j]*b[k]+a[j+1]*b[k+3]+a[j+2]*b[k+6]});const mat=(a)=>'matrix3d('+[a[0],a[3],a[6],0,a[1],a[4],a[7],0,a[2],a[5],a[8],0,0,0,0,1].join(',')+')';const pos=p=>'translate3d('+p.v.map(v=>v*43+'px').join(',')+') '+mat(p.m);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const el=document.createElement('div');el.className='nt-cubie';el.innerHTML=['front','back','right','left','top','bottom'].map(f=>'<i class="'+f+'"></i>').join('');const p={el,v:[x,y,z],m:I.slice()};el.style.transform=pos(p);root.append(el);pieces.push(p)}if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const seq=[[1,-1,1],[0,1,-1],[2,1,1],[1,1,-1]];const moves=seq.concat(seq.slice().reverse().map(([a,l,d])=>[a,l,-d]));let step=0;function turn(){const [a,l,d]=moves[step++%moves.length];const axis=['X','Y','Z'][a];const R=a===0?[1,0,0,0,0,-d,0,d,0]:a===1?[0,0,d,0,1,0,-d,0,0]:[0,-d,0,d,0,0,0,0,1];const group=pieces.filter(p=>p.v[a]===l);group.forEach(p=>{p.el.style.transition='transform .85s cubic-bezier(.65,0,.35,1)';p.el.style.transform='rotate'+axis+'('+d*90+'deg) '+pos(p)});setTimeout(()=>{group.forEach(p=>{const v=p.v;p.v=[0,1,2].map(i=>R[i*3]*v[0]+R[i*3+1]*v[1]+R[i*3+2]*v[2]);p.m=mul(R,p.m);p.el.style.transition='none';p.el.style.transform=pos(p)});setTimeout(turn,step%moves.length===0?1800:450)},900)}setTimeout(turn,700)})();
+(()=>{const root=document.getElementById('nt-rubik');if(!root)return;const pieces=[];const I=[1,0,0,0,1,0,0,0,1];const mul=(a,b)=>Array.from({length:9},(_,i)=>{let j=Math.floor(i/3)*3,k=i%3;return a[j]*b[k]+a[j+1]*b[k+3]+a[j+2]*b[k+6]});const mat=(a)=>'matrix3d('+[a[0],a[3],a[6],0,a[1],a[4],a[7],0,a[2],a[5],a[8],0,0,0,0,1].join(',')+')';const pos=p=>'translate3d('+p.v.map(v=>v*43+'px').join(',')+') '+mat(p.m);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const el=document.createElement('div');el.className='nt-cubie';el.innerHTML=['front','back','right','left','top','bottom'].map(f=>'<i class="'+f+'"></i>').join('');const p={el,v:[x,y,z],m:I.slice()};el.style.transform=pos(p);root.append(el);pieces.push(p)}const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const hero=document.getElementById('nt-intro'),button=document.getElementById('motionSwitch');
+let visible=false,paused=motion.matches,timer=0,turning=false,frame=0,x=0,y=0,tx=0,ty=0;
+const active=()=>visible&&!paused&&!document.hidden;
+function draw(){
+ frame=0;
+ if(!active())return;
+ x+=(tx-x)*.09;y+=(ty-y)*.09;
+ root.style.transform='rotateX('+(-25+y)+'deg) rotateY('+(-35+x)+'deg) scale(var(--zoom))';
+ if(Math.abs(tx-x)+Math.abs(ty-y)>.05)frame=requestAnimationFrame(draw);
+}
+function aim(a,b){tx=a;ty=b;if(active()&&!frame)frame=requestAnimationFrame(draw)}
+hero.addEventListener('pointermove',e=>{
+ if(!active()||e.pointerType==='touch')return;
+ const b=hero.getBoundingClientRect();
+ aim(((e.clientX-b.left)/b.width-.5)*80,(.5-(e.clientY-b.top)/b.height)*44);
+});
+hero.addEventListener('pointerleave',()=>aim(0,0));
+function schedule(delay){
+ clearTimeout(timer);
+ if(active()&&!turning)timer=setTimeout(turn,delay);
+}
+function sync(){
+ button.textContent=paused?'Play motion':'Pause motion';
+ if(!active()){cancelAnimationFrame(frame);frame=0;tx=ty=0}
+ else aim(tx,ty);
+ schedule(700);
+}
+button.hidden=false;
+button.onclick=()=>{paused=!paused;sync()};
+motion.addEventListener('change',()=>{paused=motion.matches;sync()});
+document.addEventListener('visibilitychange',sync);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(hero);
+const seq=[[1,-1,1],[0,1,-1],[2,1,1],[1,1,-1]];const moves=seq.concat(seq.slice().reverse().map(([a,l,d])=>[a,l,-d]));let step=0;function turn(){if(!active())return;turning=true;const [a,l,d]=moves[step++%moves.length];const axis=['X','Y','Z'][a];const R=a===0?[1,0,0,0,0,-d,0,d,0]:a===1?[0,0,d,0,1,0,-d,0,0]:[0,-d,0,d,0,0,0,0,1];const group=pieces.filter(p=>p.v[a]===l);group.forEach(p=>{p.el.style.transition='transform .85s cubic-bezier(.65,0,.35,1)';p.el.style.transform='rotate'+axis+'('+d*90+'deg) '+pos(p)});setTimeout(()=>{group.forEach(p=>{const v=p.v;p.v=[0,1,2].map(i=>R[i*3]*v[0]+R[i*3+1]*v[1]+R[i*3+2]*v[2]);p.m=mul(R,p.m);p.el.style.transition='none';p.el.style.transform=pos(p)});turning=false;schedule(step%moves.length===0?1800:450)},900)}sync()})();
 </script><style>
 #nt-intro{background:#000;border-color:#1c1c1c}
 #nt-intro:before{background:radial-gradient(ellipse at 76% 45%,#171717 0%,#080808 25%,#000 57%)}
@@ -161,9 +194,25 @@ main>section>:is(h1,h2){font-size:clamp(32px,7.9vw,50px)}
 #nt-rubik .nt-cubie .right,#nt-rubik .nt-cubie .left{background:linear-gradient(145deg,#242424,#060606)}
 #nt-rubik .nt-cubie .bottom{background:#070707}
 @media(max-width:800px){#nt-rubik{transform:rotateX(-25deg) rotateY(-35deg) scale(1.45)}}
-</style><script>
-(()=>{const cube=document.getElementById('nt-rubik'),stage=cube?.parentElement,hero=document.getElementById('nt-intro');if(!cube||!stage||!hero||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let x=0,y=0,tx=0,ty=0,inside=false,raf=0;const update=()=>{x+=(tx-x)*.075;y+=(ty-y)*.075;const scale=matchMedia('(max-width:800px)').matches?1.45:1.85;cube.style.transform='rotateX('+(-25+y)+'deg) rotateY('+(-35+x)+'deg) scale('+scale+')';if(inside||Math.abs(tx-x)+Math.abs(ty-y)>.05)raf=requestAnimationFrame(update);else raf=0};const start=()=>{if(!raf)raf=requestAnimationFrame(update)};hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=hero.getBoundingClientRect();tx=Math.max(-45,Math.min(45,((e.clientX-b.left)/b.width-.5)*90));ty=Math.max(-25,Math.min(25,-((e.clientY-b.top)/b.height-.5)*50));inside=true;start()});hero.addEventListener('pointerleave',()=>{inside=false;tx=ty=0;start()});window.addEventListener('resize',start,{passive:true});})();
-</script></section>
+
+#nt-intro .founder-role{font-size:clamp(17px,1.45vw,23px);line-height:1.55;color:#b6c0ca;max-width:39ch;letter-spacing:-.018em}
+#nt-intro .actions{gap:18px;margin-top:30px}
+#nt-intro .actions a:last-child{color:#bfe6ff}
+#nt-intro .actions a:last-child:hover{text-decoration:underline;text-underline-offset:5px}
+#nt-rubik{--zoom:1.85;transform:rotateX(-25deg) rotateY(-35deg) scale(var(--zoom))}
+#nt-intro:before{background:radial-gradient(ellipse 36% 48% at 72% 48%,#122331,#070c11 55%,transparent)}
+#nt-intro .nt-cube-stage:before{border-color:#8fd7ff44;box-shadow:0 0 25px #83cfff14,inset 0 0 16px #83cfff14}
+#motionSwitch{position:absolute;bottom:0;right:0;z-index:3;color:#acb9c5;font-size:13px;min-height:44px;padding:0 12px}
+#motionSwitch:hover{color:white}
+@media(max-width:800px){
+ #nt-intro{padding:38px 0 16px;min-height:auto;grid-template-columns:minmax(0,1fr)}
+ #nt-intro:before{background:radial-gradient(ellipse 62% 28% at 50% 75%,#122331,transparent)}
+ #nt-intro .nt-cube-stage{height:340px}
+ #nt-rubik{--zoom:1.31}
+ #nt-intro .founder-role{margin:18px auto;max-width:min(35ch,94%)}
+ #nt-intro .actions{font-size:14px;gap:14px;margin-top:22px}
+}
+</style></section>
 <section id="nt-capabilities"><div class="nt-label" style="color:#9ddcff;font:12px monospace;letter-spacing:.14em">01 / OUR CAPABILITIES</div><h2>One technology partner.<br>Every stage of your product.</h2><p>From discovery to delivery, we shape each engagement around your requirements, budget and measurable acceptance criteria.</p><div class="nt-cards"><article><span>01 / NORTRIVE</span><h3>Software engineering</h3><p>Responsive websites, mobile experiences, APIs and custom business systems built around real workflows.</p></article><article><span>02 / NORTRIVE</span><h3>Cybersecurity</h3><p>Scoped security assessments, access reviews, secure architecture and practical remediation.</p></article><article><span>03 / NORTRIVE</span><h3>AI & automation</h3><p>Intelligent assistants, document processing, workflow orchestration and human-reviewed automation.</p></article><article><span>04 / NORTRIVE</span><h3>Cloud & DevOps</h3><p>Deployment pipelines, infrastructure planning, observability and backup strategies.</p></article><article><span>05 / NORTRIVE</span><h3>Product design</h3><p>User journeys, prototypes, accessible interfaces and consistent visual systems.</p></article><article><span>06 / NORTRIVE</span><h3>Digital growth</h3><p>Landing pages, campaign assets, analytics and content production aligned with business goals.</p></article></div></section>
 <style>
 #company.nt-wrap{position:relative;isolation:isolate;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:9%;padding:90px 0;align-items:start}
