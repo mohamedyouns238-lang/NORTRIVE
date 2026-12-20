@@ -316,6 +316,6 @@ async function render(user){
  try{await get(path('review'));admin=true}catch{}
  if(v===version)dashboard(user,admin,mine)
 }
-const activeMethods=[];
+const activeMethods=["google"];
 auth.languageCode=rtl?"ar":"en";
 onAuthStateChanged(auth,user=>render(user).catch(()=>notice('Could not load your account. Refresh to retry.')));
