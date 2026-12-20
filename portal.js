@@ -1,6 +1,7 @@
+import {subscribe,usd,current} from './catalog.js?v=1'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,GithubAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getDatabase,get,set,ref,serverTimestamp,onValue,push} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import {getDatabase,get,set,ref,serverTimestamp,onValue,push,update} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const app=initializeApp({...{apiKey:"AIzaSyBEEOChSWK5OvDjuV6h97ZclIUliqEYub8",authDomain:"nortrive-ab010.firebaseapp.com",projectId:"nortrive-ab010",storageBucket:"nortrive-ab010.firebasestorage.app",messagingSenderId:"337127050732",appId:"1:337127050732:web:ba06d669193b2d0e2944c9"},databaseURL:"https://nortrive-ab010-default-rtdb.europe-west1.firebasedatabase.app"});
 const auth=getAuth(app),db=getDatabase(app),path=x=>ref(db,x);
 const kind=document.body.dataset.page,login=kind==='login',partner=kind==='partnerships';
@@ -136,11 +137,66 @@ function saveForm(form,title,handler){
  const feedback=el(form,'small');feedback.setAttribute('role','status')
  form.onsubmit=async e=>{
  e.preventDefault();if(button.disabled)return
- if([...form.querySelectorAll('input,textarea')].some(i=>!i.value.trim())){feedback.textContent=tr('Complete all fields.','أكمل كل الحقول.');return}
+ if([...form.querySelectorAll('input,textarea')].some(i=>i.required&&!i.value.trim())){feedback.textContent=tr('Complete all fields.','أكمل كل الحقول.');return}
  button.disabled=true;feedback.textContent=tr('Saving…','جاري الحفظ…')
- try{await handler();feedback.textContent=tr('Saved','تم الحفظ')}
+ try{const result=await handler();feedback.textContent=result===false?'':tr('Saved','تم الحفظ')}
  catch{feedback.textContent=tr('Not saved. Check your connection and retry.','لم يتم الحفظ. تحقق من الاتصال وحاول مجددًا.')}
  finally{button.disabled=false}
+ }
+}
+let catalog={},clock=Date.now
+function priceLabel(service){
+ const p=Object.values(catalog).find(x=>x.name===service||x.nameAr===service)
+ if(!p)return tr('Request a custom quote','اطلب عرض سعر')
+ return tr('Starting at ','يبدأ من ')+usd(current(p,clock()))+(p.monthly?tr(' per month',' شهريًا'):'')
+}
+function priceManager(view){
+ el(view,'h3',tr('Service pricing · USD','أسعار الخدمات بالدولار'))
+ el(view,'p',tr('Minimum $20. Existing quotations keep their original amounts.','الحد الأدنى 20 دولار. عروض العملاء السابقة تحتفظ بقيمتها.'))
+ const link=el(view,'a',tr('View public prices ↗','عرض صفحة الأسعار ↗'));link.href='pricing.html';link.target='_blank'
+ const form=el(view,'form')
+ const picker=el(el(form,'label',tr('Service','الخدمة')),'select')
+ const name=field(form,tr('Service in English','اسم الخدمة بالإنجليزية'),'input',100)
+ const nameAr=field(form,tr('Service in Arabic','اسم الخدمة بالعربية'),'input',100)
+ const amount=field(form,tr('Standard price ($)','السعر الأساسي بالدولار'),'input',12)
+ const billing=el(el(form,'label',tr('Billing','الفوترة')),'select')
+ function option(parent,value,title){el(parent,'option',title).value=value}
+ option(billing,'once',tr('One-time','مرة واحدة'));option(billing,'month',tr('Monthly','شهري'))
+ const sale=field(form,tr('Offer price ($), optional','سعر العرض بالدولار، اختياري'),'input',12)
+ const until=field(form,tr('Offer ends · your local time','نهاية العرض بتوقيت جهازك'),'input',32)
+ for(const input of [amount,sale]){input.type='number';input.min='20';input.max='1000000';input.step='0.01'}
+ sale.required=until.required=false;until.type='datetime-local'
+ const info=el(form,'p');info.setAttribute('role','status')
+ const clear=el(form,'button',tr('Remove discount','إلغاء الخصم'));clear.type='button'
+ clear.onclick=()=>{sale.value=until.value='';info.textContent=tr('Save to remove the offer.','اضغط حفظ لإلغاء العرض.')}
+ const local=n=>new Date(n-new Date(n).getTimezoneOffset()*60000).toISOString().slice(0,16)
+ function fill(){
+   const p=catalog[picker.value],discount=p&&current(p,clock())!==p.cents
+   name.readOnly=!!p;name.value=p?.name||'';nameAr.value=p?.nameAr||''
+   amount.value=p?p.cents/100:20;billing.value=p?.monthly?'month':'once'
+   sale.value=discount?p.sale/100:'';until.value=discount?local(p.until):''
+   info.textContent=''
+ }
+ picker.onchange=fill
+ let ready=false
+ form.hidden=true
+ saveForm(form,tr('Save prices','حفظ الأسعار'),async()=>{
+   const row={name:name.value.trim(),nameAr:nameAr.value.trim(),monthly:billing.value==='month',cents:Math.round(Number(amount.value)*100),sale:Math.round(Number(sale.value)*100),until:until.value?new Date(until.value).getTime():0}
+   const error=msg=>{info.textContent=msg;return false}
+   const id=picker.value||push(path('pricing')).key
+   if(Object.entries(catalog).some(([key,p])=>key!==id&&(p.name.toLowerCase()===row.name.toLowerCase()||p.nameAr===row.nameAr)))return error(tr('Service already exists.','الخدمة موجودة بالفعل.'))
+   if((sale.value||until.value)&&!(row.sale>=2000&&row.sale<row.cents&&row.until>clock()))return error(tr('Choose a lower price of at least $20 and a future end date.','اختار سعر أقل من الأساسي لا يقل عن 20 دولار وتاريخ انتهاء مستقبلي.'))
+   info.textContent=''
+   await set(path('pricing/'+id),row)
+   picker.value=id;fill()
+ })
+ return ()=>{
+   const selected=picker.value
+   picker.replaceChildren()
+   option(picker,'',tr('+ Add service','＋ إضافة خدمة'))
+   for(const [id,p] of Object.entries(catalog))option(picker,id,(rtl?p.nameAr:p.name)+' · '+usd(current(p,clock())))
+   if(ready)picker.value=selected
+   else{picker.value=Object.keys(catalog)[0];fill();ready=true;form.hidden=false}
  }
 }
 function newProject(parent,user){
@@ -149,12 +205,55 @@ function newProject(parent,user){
  const form=el(box,'form')
  const name=field(form,tr('Name','اسمك'),'input',120,user.displayName||'')
  const area=field(form,tr('Service or subject','الخدمة أو الموضوع'),'input',160,(service||'').slice(0,160))
+ const estimate=el(form,'p')
+ const showEstimate=()=>{estimate.textContent=priceLabel(area.value.trim())}
+ estimate.refreshPrice=showEstimate;estimate.className='live-price';area.addEventListener('input',showEstimate);showEstimate()
  const note=field(form,tr('Message','الرسالة'),'textarea',2500)
  el(form,'small',tr('Visible to you and NORTRIVE management. Do not send passwords or sensitive information.','الرسالة متاحة لك ولإدارة نورتريف. لا ترسل كلمات مرور أو معلومات حساسة.'))
  saveForm(form,tr('Send to NORTRIVE','إرسال إلى نورتريف'),async()=>{
  await set(push(path('projects/'+user.uid)),{name:name.value.trim(),area:area.value.trim(),note:note.value.trim(),email:user.email,status:'Pending',created:serverTimestamp()})
  note.value='';box.open=false;history.replaceState(null,'',location.pathname);notice(tr('Message sent. Open your conversation to see replies.','تم إرسال رسالتك. افتح المحادثة لمتابعة الردود.'))
  })
+}
+function quotationPanel(parent,user,admin,uid,id){
+ const section=el(parent,'section');el(section,'h3',tr('Final quotations','عروض الأسعار النهائية'));
+ const base='quotations/'+uid+'/'+id, list=el(section,'div');
+ if(admin){
+ const form=el(section,'form'),amount=field(form,tr('USD amount','المبلغ بالدولار'),'input',20),scope=field(form,tr('Scope','نطاق العمل'),'textarea',2500);
+ amount.type='number';amount.min='20';amount.max='1000000';amount.step='0.01';
+ saveForm(form,tr('Issue quotation','إصدار عرض سعر'),async()=>{
+ const cents=Math.round(Number(amount.value)*100);
+ if(!Number.isSafeInteger(cents)||cents<2000||cents>100000000||!scope.value.trim())throw Error('Invalid quotation');
+ if(!confirm(tr('Issue quotation for USD ','إصدار عرض بالدولار بقيمة ')+(cents/100).toFixed(2)+'?'))return false;
+ const quote=push(path(base));await update(path(''),{[base+'/'+quote.key]:{amountCents:cents,scope:scope.value.trim(),created:serverTimestamp()},['activeQuotations/'+uid+'/'+id]:quote.key});form.reset();
+ });
+ }
+ const decisionsPath='quotationDecisions/'+uid+'/'+id
+ let quotes,decisions,active
+ function draw(){
+ if(!quotes||!decisions||active===undefined)return
+ list.replaceChildren()
+ for(const [qid,q] of Object.entries(quotes).sort((a,b)=>b[1].created-a[1].created)){
+ const item=el(list,'article'),amount='USD '+(q.amountCents/100).toFixed(2)
+ el(item,'strong',amount);el(item,'p',q.scope);el(item,'small',date(q.created))
+ const decision=decisions[qid]
+ if(decision){
+ el(item,'p',(decision.status==='Accepted'?tr('Accepted','مقبول'):tr('Rejected','مرفوض'))+' · '+date(decision.created))
+ continue
+ }
+ if(active!==qid){el(item,'p',tr('Superseded','عرض سابق'));continue}
+ el(item,'p',tr('Pending','بانتظار الموافقة'))
+ if(!admin&&user.uid===uid)for(const status of ['Accepted','Rejected']){
+ const label=status==='Accepted'?tr('Accept','قبول'):tr('Reject','رفض')
+ action(item,label,async()=>{
+ if(confirm(label+' '+amount+'?'))await set(path(decisionsPath+'/'+qid),{status,created:serverTimestamp()})
+ })
+ }
+ }
+ }
+ watch(base,value=>{quotes=value;draw()},section)
+ watch(decisionsPath,value=>{decisions=value;draw()},section)
+ watch('activeQuotations/'+uid+'/'+id,value=>{active=value;draw()},section)
 }
 function threads(parent,user,admin){
  const search=el(parent,'input');search.type='search';search.placeholder=tr('Search messages, names or services','بحث بالرسالة أو الاسم أو الخدمة')
@@ -172,6 +271,7 @@ function threads(parent,user,admin){
  nodes.set(key,{box,state})
  const activity=el(heading,'span')
  el(box,'small',item.email+' · '+date(item.created))
+ const rate=el(box,'p');rate.className='live-price';rate.refreshPrice=()=>{rate.textContent=tr('Current list price · ','سعر الموقع الحالي · ')+priceLabel(item.area)};rate.refreshPrice()
  el(box,'p',item.note).dir='auto'
  if(admin){
  const controls=el(box,'div')
@@ -179,6 +279,7 @@ function threads(parent,user,admin){
  if(confirm(decision+' — '+item.name+'?'))await set(path('projects/'+key+'/status'),decision)
  })
  }
+ quotationPanel(box,user,admin,uid,id);
  const timeline=el(box,'div'),form=el(box,'form'),reply=field(form,tr('Reply','اكتب ردك'),'textarea',2500)
  const route='conversations/'+key
  watch(route,rows=>{
@@ -246,9 +347,17 @@ function dashboard(user,isAdmin,mine){
  b.onclick=()=>{for(const n of screens.children)n.hidden=n!==view;for(const n of tabs.children)n.setAttribute('aria-pressed',String(n===b))}
  return view
  }
+ let refreshAdmin
+ catalog={}
+ subscriptions.push(subscribe(db,(rows,now)=>{
+   catalog=rows;clock=now;refreshAdmin?.()
+   root.querySelectorAll('.live-price').forEach(n=>n.refreshPrice())
+ },()=>el(root,'p',tr('Pricing unavailable.','الأسعار غير متاحة حاليًا.'))))
  if(isAdmin){
  const users=counter(tr('Accounts seen','حسابات دخلت')),verified=counter(tr('Verified','بريد مؤكد')),apps=counter(tr('Applications','طلبات التقديم')),projects=counter(tr('Enquiries','طلبات ورسائل'))
  const inbox=tab(tr('Inbox','الوارد')),applications=tab(tr('Applications','التقديمات')),accounts=tab(tr('Accounts','الحسابات')),posts=tab(tr('Website content','محتوى الموقع'))
+ refreshAdmin=priceManager(tab(tr('Pricing','إدارة الأسعار')))
+ if(Object.keys(catalog).length)refreshAdmin()
  threads(inbox,user,true)
  const applicationsSearch=el(applications,'input');applicationsSearch.placeholder=tr('Name, email, area or status','اسم أو بريد أو تخصص أو حالة')
  const results=el(applications,'div')
