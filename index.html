@@ -140,7 +140,7 @@ main>section>:is(h1,h2){font-size:clamp(32px,7.9vw,50px)}
 .nt-cubie .bottom{background:#050505}
 #nt-intro:before{background:radial-gradient(ellipse at 75% 48%,#222 0%,#080808 32%,#000 65%)}
 #nt-intro .nt-grid{opacity:.25}
-</style><section id="nt-intro" aria-labelledby="nt-intro-title"><div class="nt-grid" aria-hidden="true"></div><div><h1 id="nt-intro-title">NORTRIVE<span lang="ar" dir="rtl">نورتريف</span></h1><p class="founder-role">We build web and mobile apps, secure your infrastructure, and automate daily work with AI.</p><div class="actions"><a class="primary" href="#ai">Start your project ↗</a><a href="#nt-capabilities">Explore services ↓</a></div></div><div class="nt-cube-stage"><button id="motionSwitch" type="button" hidden aria-controls="nt-rubik">Pause motion</button><div class="nt-cube" id="nt-rubik" role="img" aria-label="Black Rubik-style cube with rotating layers"></div></div><style>
+</style><section id="nt-intro" aria-labelledby="nt-intro-title"><div class="nt-grid" aria-hidden="true"></div><div><h1 id="nt-intro-title">NORTRIVE<span lang="ar" dir="rtl">نورتريف</span></h1><p class="founder-role">Cybersecurity &amp; Technology Solutions — secure software, digital products and AI automation by NORTRIVE Technologies.</p><div class="actions"><a class="primary" href="#ai">Start your project ↗</a><a href="#nt-capabilities">Discover NORTRIVE ↓</a></div></div><div class="nt-cube-stage"><button id="motionSwitch" type="button" hidden aria-controls="nt-rubik">Pause motion</button><div class="nt-cube" id="nt-rubik" role="img" aria-label="Black Rubik-style cube with rotating layers"></div></div><style>
 #nt-rubik{animation:nt-rubik-view 18s ease-in-out infinite;transform:rotateX(-25deg) rotateY(-35deg) scale(1.65)}
 #nt-rubik .nt-cubie{animation:none;transition:transform .85s cubic-bezier(.65,0,.35,1);width:40px;height:40px;left:-20px;top:-20px}
 #nt-rubik .nt-cubie i{border-radius:3px;border:1px solid #3c3c3c;box-shadow:inset 0 0 0 2px #080808,inset 0 1px 1px #ffffff20}
@@ -813,4 +813,17 @@ document.querySelectorAll('[data-art]').forEach((el,i)=>{
  el.innerHTML=svg.replaceAll('id="','id="ntv'+i+'-').replaceAll('url(#','url(#ntv'+i+'-');
 });
 })();
-</script></body></html>
+</script><style id="nt-hero-refinement">
+#nt-intro{background:#06070a;isolation:isolate}
+#nt-intro:before{background:radial-gradient(ellipse at 77% 48%,#00e5ff19,transparent 36%),radial-gradient(ellipse at 94% 72%,#9d4edd16,transparent 35%),#06070a}
+#nt-intro h1#nt-intro-title{color:#f5f8ff;font-size:clamp(42px,6vw,104px);letter-spacing:-.065em}
+#nt-intro #nt-intro-title span[lang]{color:#00e5ff}
+#nt-intro .founder-role{color:#c1cbd7;line-height:1.55}
+#nt-intro .actions .primary{background:#eafaff;color:#071016;border-color:#eafaff;box-shadow:0 0 25px #00e5ff25}
+#nt-intro .actions .primary:hover{background:#00e5ff}
+#nt-intro #nt-rubik .nt-cubie i{border-color:#00e5ff88;background:linear-gradient(145deg,#293640,#0c121a 42%,#06070a);box-shadow:inset 0 0 0 2px #101b24,inset 0 1px 2px #a7edff66,0 0 9px #00e5ff30}
+#nt-intro .nt-cube-stage:before{border-color:#00e5ff66;box-shadow:0 0 24px #00e5ff30}
+#nt-intro .nt-cube-stage{background:radial-gradient(ellipse,#00e5ff0b,transparent 65%)}
+#nt-intro .nt-grid{opacity:.25}
+@media(max-width:800px){#nt-intro h1#nt-intro-title{font-size:clamp(36px,10vw,68px)}#nt-intro .actions{gap:18px}}
+</style></body></html>
