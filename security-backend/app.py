@@ -47,3 +47,30 @@ def requests(authorization: str = Header(default="")):
     authenticate(authorization)
     with connect() as db:
         return [dict(row) for row in db.execute("SELECT * FROM requests ORDER BY created DESC LIMIT 100")]
+
+from fastapi.responses import HTMLResponse
+from pathlib import Path
+from typing import Literal
+
+class StatusUpdate(BaseModel):
+    status: Literal["Pending verification", "In review", "Closed"]
+
+@app.patch("/requests/{ident}")
+def update_status(ident: str, body: StatusUpdate, authorization: str = Header(default="")):
+    authenticate(authorization)
+    with connect() as db:
+        cursor = db.execute("UPDATE requests SET status=? WHERE id=?", (body.status, ident))
+        if cursor.rowcount != 1:
+            raise HTTPException(404, "Request not found")
+    return {"id":ident,"status":body.status}
+
+@app.get("/admin/stats")
+def stats(authorization: str = Header(default="")):
+    authenticate(authorization)
+    with connect() as db:
+        return {"total":db.execute("SELECT COUNT(*) FROM requests").fetchone()[0],
+                "by_status":{row[0]:row[1] for row in db.execute("SELECT status, COUNT(*) FROM requests GROUP BY status")}}
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin():
+    return HTMLResponse(Path(__file__).with_name("admin.html").read_text(encoding="utf-8"), headers={"Cache-Control":"no-store","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer"})
