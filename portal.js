@@ -1,3 +1,4 @@
+import {subscribe,usd,current} from './catalog.js?v=1'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,GithubAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getDatabase,get,set,ref,serverTimestamp,onValue,push,update} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
@@ -136,20 +137,67 @@ function saveForm(form,title,handler){
  const feedback=el(form,'small');feedback.setAttribute('role','status')
  form.onsubmit=async e=>{
  e.preventDefault();if(button.disabled)return
- if([...form.querySelectorAll('input,textarea')].some(i=>!i.value.trim())){feedback.textContent=tr('Complete all fields.','أكمل كل الحقول.');return}
+ if([...form.querySelectorAll('input,textarea')].some(i=>i.required&&!i.value.trim())){feedback.textContent=tr('Complete all fields.','أكمل كل الحقول.');return}
  button.disabled=true;feedback.textContent=tr('Saving…','جاري الحفظ…')
  try{const result=await handler();feedback.textContent=result===false?'':tr('Saved','تم الحفظ')}
  catch{feedback.textContent=tr('Not saved. Check your connection and retry.','لم يتم الحفظ. تحقق من الاتصال وحاول مجددًا.')}
  finally{button.disabled=false}
  }
 }
-const launchPrices = Object.freeze({"Security report":20,"Security remediation":25,"Authorized penetration assessment":50,"Landing page":20,"Personal website":35,"Business website":60,"Online store":100,"Mobile app":100,"Desktop software":50,"Bug fixes":20,"Website updates":20,"API development":30,"Database services":25,"WordPress":20,"AI & automation":30,"ERP & CRM":150,"Website maintenance":20,"Security monitoring":25});
-function startingPrice(service){return Object.hasOwn(launchPrices,service)?launchPrices[service]:null}
+let catalog={},clock=Date.now
 function priceLabel(service){
- const price=startingPrice(service)
- if(price===null)return tr('Custom quote required','يحتاج عرض سعر')
- const monthly=['Website maintenance','Security monitoring'].includes(service)
- return tr('Starting at $','يبدأ من $')+price+(monthly?tr(' per month',' شهريًا'):'')
+ const p=Object.values(catalog).find(x=>x.name===service||x.nameAr===service)
+ if(!p)return tr('Request a custom quote','اطلب عرض سعر')
+ return tr('Starting at ','يبدأ من ')+usd(current(p,clock()))+(p.monthly?tr(' per month',' شهريًا'):'')
+}
+function priceManager(view){
+ el(view,'h3',tr('Service pricing · USD','أسعار الخدمات بالدولار'))
+ el(view,'p',tr('Minimum $20. Existing quotations keep their original amounts.','الحد الأدنى 20 دولار. عروض العملاء السابقة تحتفظ بقيمتها.'))
+ const link=el(view,'a',tr('View public prices ↗','عرض صفحة الأسعار ↗'));link.href='pricing.html';link.target='_blank'
+ const form=el(view,'form')
+ const picker=el(el(form,'label',tr('Service','الخدمة')),'select')
+ const name=field(form,tr('Service in English','اسم الخدمة بالإنجليزية'),'input',100)
+ const nameAr=field(form,tr('Service in Arabic','اسم الخدمة بالعربية'),'input',100)
+ const amount=field(form,tr('Standard price ($)','السعر الأساسي بالدولار'),'input',12)
+ const billing=el(el(form,'label',tr('Billing','الفوترة')),'select')
+ function option(parent,value,title){el(parent,'option',title).value=value}
+ option(billing,'once',tr('One-time','مرة واحدة'));option(billing,'month',tr('Monthly','شهري'))
+ const sale=field(form,tr('Offer price ($), optional','سعر العرض بالدولار، اختياري'),'input',12)
+ const until=field(form,tr('Offer ends · your local time','نهاية العرض بتوقيت جهازك'),'input',32)
+ for(const input of [amount,sale]){input.type='number';input.min='20';input.max='1000000';input.step='0.01'}
+ sale.required=until.required=false;until.type='datetime-local'
+ const info=el(form,'p');info.setAttribute('role','status')
+ const clear=el(form,'button',tr('Remove discount','إلغاء الخصم'));clear.type='button'
+ clear.onclick=()=>{sale.value=until.value='';info.textContent=tr('Save to remove the offer.','اضغط حفظ لإلغاء العرض.')}
+ const local=n=>new Date(n-new Date(n).getTimezoneOffset()*60000).toISOString().slice(0,16)
+ function fill(){
+   const p=catalog[picker.value],discount=p&&current(p,clock())!==p.cents
+   name.readOnly=!!p;name.value=p?.name||'';nameAr.value=p?.nameAr||''
+   amount.value=p?p.cents/100:20;billing.value=p?.monthly?'month':'once'
+   sale.value=discount?p.sale/100:'';until.value=discount?local(p.until):''
+   info.textContent=''
+ }
+ picker.onchange=fill
+ let ready=false
+ form.hidden=true
+ saveForm(form,tr('Save prices','حفظ الأسعار'),async()=>{
+   const row={name:name.value.trim(),nameAr:nameAr.value.trim(),monthly:billing.value==='month',cents:Math.round(Number(amount.value)*100),sale:Math.round(Number(sale.value)*100),until:until.value?new Date(until.value).getTime():0}
+   const error=msg=>{info.textContent=msg;return false}
+   const id=picker.value||push(path('pricing')).key
+   if(Object.entries(catalog).some(([key,p])=>key!==id&&(p.name.toLowerCase()===row.name.toLowerCase()||p.nameAr===row.nameAr)))return error(tr('Service already exists.','الخدمة موجودة بالفعل.'))
+   if((sale.value||until.value)&&!(row.sale>=2000&&row.sale<row.cents&&row.until>clock()))return error(tr('Choose a lower price of at least $20 and a future end date.','اختار سعر أقل من الأساسي لا يقل عن 20 دولار وتاريخ انتهاء مستقبلي.'))
+   info.textContent=''
+   await set(path('pricing/'+id),row)
+   picker.value=id;fill()
+ })
+ return ()=>{
+   const selected=picker.value
+   picker.replaceChildren()
+   option(picker,'',tr('+ Add service','＋ إضافة خدمة'))
+   for(const [id,p] of Object.entries(catalog))option(picker,id,(rtl?p.nameAr:p.name)+' · '+usd(current(p,clock())))
+   if(ready)picker.value=selected
+   else{picker.value=Object.keys(catalog)[0];fill();ready=true;form.hidden=false}
+ }
 }
 function newProject(parent,user){
  const box=el(parent,'details'),service=new URLSearchParams(location.search).get('service')
@@ -159,7 +207,7 @@ function newProject(parent,user){
  const area=field(form,tr('Service or subject','الخدمة أو الموضوع'),'input',160,(service||'').slice(0,160))
  const estimate=el(form,'p')
  const showEstimate=()=>{estimate.textContent=priceLabel(area.value.trim())}
- area.addEventListener('input',showEstimate);showEstimate()
+ estimate.refreshPrice=showEstimate;estimate.className='live-price';area.addEventListener('input',showEstimate);showEstimate()
  const note=field(form,tr('Message','الرسالة'),'textarea',2500)
  el(form,'small',tr('Visible to you and NORTRIVE management. Do not send passwords or sensitive information.','الرسالة متاحة لك ولإدارة نورتريف. لا ترسل كلمات مرور أو معلومات حساسة.'))
  saveForm(form,tr('Send to NORTRIVE','إرسال إلى نورتريف'),async()=>{
@@ -223,7 +271,7 @@ function threads(parent,user,admin){
  nodes.set(key,{box,state})
  const activity=el(heading,'span')
  el(box,'small',item.email+' · '+date(item.created))
- el(box,'p',priceLabel(item.area))
+ const rate=el(box,'p');rate.className='live-price';rate.refreshPrice=()=>{rate.textContent=tr('Current list price · ','سعر الموقع الحالي · ')+priceLabel(item.area)};rate.refreshPrice()
  el(box,'p',item.note).dir='auto'
  if(admin){
  const controls=el(box,'div')
@@ -299,9 +347,17 @@ function dashboard(user,isAdmin,mine){
  b.onclick=()=>{for(const n of screens.children)n.hidden=n!==view;for(const n of tabs.children)n.setAttribute('aria-pressed',String(n===b))}
  return view
  }
+ let refreshAdmin
+ catalog={}
+ subscriptions.push(subscribe(db,(rows,now)=>{
+   catalog=rows;clock=now;refreshAdmin?.()
+   root.querySelectorAll('.live-price').forEach(n=>n.refreshPrice())
+ },()=>el(root,'p',tr('Pricing unavailable.','الأسعار غير متاحة حاليًا.'))))
  if(isAdmin){
  const users=counter(tr('Accounts seen','حسابات دخلت')),verified=counter(tr('Verified','بريد مؤكد')),apps=counter(tr('Applications','طلبات التقديم')),projects=counter(tr('Enquiries','طلبات ورسائل'))
  const inbox=tab(tr('Inbox','الوارد')),applications=tab(tr('Applications','التقديمات')),accounts=tab(tr('Accounts','الحسابات')),posts=tab(tr('Website content','محتوى الموقع'))
+ refreshAdmin=priceManager(tab(tr('Pricing','إدارة الأسعار')))
+ if(Object.keys(catalog).length)refreshAdmin()
  threads(inbox,user,true)
  const applicationsSearch=el(applications,'input');applicationsSearch.placeholder=tr('Name, email, area or status','اسم أو بريد أو تخصص أو حالة')
  const results=el(applications,'div')
