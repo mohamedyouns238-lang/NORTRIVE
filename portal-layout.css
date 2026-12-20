@@ -24,3 +24,13 @@ button[type=button].reset{padding:4px;border:0;background:none;font-size:14px}
 .prism{display:block;width:min(93%,410px);margin:28px 0 0;overflow:visible}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr);gap:26px;padding:36px 6% 60px}.prism{display:none}h1{font-size:clamp(38px,9vw,58px);margin:14px 0}h1 br{display:none}p{font-size:16px;margin:10px 0}nav{gap:18px 14px;font-size:13px}nav b{width:100%}.intro>small{font-size:11px}aside{margin-top:16px}.tiles{margin:10px 0}.tiles div{font-size:14px}}
 @media(max-width:365px){nav{gap:14px 9px;font-size:12px}}
+
+body{background:radial-gradient(ellipse at 30% 24%,#00e5ff0c,transparent 45%),radial-gradient(ellipse at 80% 56%,#9d4edd12,transparent 42%),#06070a}
+nav a:hover,.intro>small,nav a[aria-current]{color:#00e5ff}
+.access{background:#0a0d14dd;border:1px solid #263947;border-radius:18px}
+body[data-page=login] main{display:block;max-width:600px;text-align:center;padding:48px 20px}
+body[data-page=login] .prism,body[data-page=login] br{display:none}
+body[data-page=login] h1{font-size:clamp(32px,5vw,48px)}
+body[data-page=login] p{margin:16px auto}
+body[data-page=login] form{text-align:start}
+button:focus-visible,input:focus-visible{outline:2px solid #00e5ff}
