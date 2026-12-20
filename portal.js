@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,GoogleAuthProvider,GithubAuthProvider,TwitterAuthProvider,OAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getDatabase,get,set,ref,serverTimestamp,onValue,push} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const app=initializeApp({...{apiKey:"AIzaSyBEEOChSWK5OvDjuV6h97ZclIUliqEYub8",authDomain:"nortrive-ab010.firebaseapp.com",projectId:"nortrive-ab010",storageBucket:"nortrive-ab010.firebasestorage.app",messagingSenderId:"337127050732",appId:"1:337127050732:web:ba06d669193b2d0e2944c9"},databaseURL:"https://nortrive-ab010-default-rtdb.europe-west1.firebasedatabase.app"});
 const auth=getAuth(app),db=getDatabase(app),path=x=>ref(db,x);
@@ -7,44 +7,87 @@ const kind=document.body.dataset.page,login=kind==='login',partner=kind==='partn
 const panel=document.querySelector('#panel'),msg=document.querySelector('#msg');
 const notice=x=>msg.textContent=x;
 const el=(parent,tag,text='')=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
-const errors={'auth/invalid-credential':'Check your email and password.','auth/email-already-in-use':'Try signing in or resetting your password.','auth/too-many-requests':'Too many attempts. Please try again later.','auth/popup-closed-by-user':'Google sign-in was cancelled.','auth/weak-password':'Choose a stronger password.','auth/network-request-failed':'Please check your connection.'};
+const errors={'auth/popup-blocked':'Allow pop-ups for this site or continue with email.','auth/account-exists-with-different-credential':'Sign in using your original login method for this email.','auth/operation-not-allowed':'This option is unavailable. Continue with email.','auth/invalid-credential':'Check your email and password.','auth/email-already-in-use':'Try signing in or resetting your password.','auth/too-many-requests':'Too many attempts. Please try again later.','auth/popup-closed-by-user':'Sign-in was cancelled.','auth/weak-password':'Choose a stronger password.','auth/network-request-failed':'Please check your connection.'};
 async function run(button,fn){
  button.disabled=true;notice('Working…');
  try{await fn();if(msg.textContent==='Working…')notice('')}
- catch(e){notice(errors[e.code]||'Could not complete this step. Check your connection and try again.')}
+ catch(e){notice(rtl?(arMessages[e.code]||'تعذّر إتمام الخطوة. حاول مجددًا.'):(errors[e.code]||'Could not complete this step. Check your connection and try again.'))}
  finally{button.disabled=false}
 }
 function action(parent,label,fn){
  const b=el(parent,'button',label);b.type='button';b.onclick=()=>run(b,fn);return b
 }
+const arMessages={
+ 'auth/invalid-credential':'راجع البريد وكلمة المرور.',
+ 'auth/email-already-in-use':'البريد مستخدم بالفعل. سجّل الدخول أو استرجع كلمة المرور.',
+ 'auth/too-many-requests':'محاولات كثيرة. حاول لاحقًا.',
+ 'auth/popup-closed-by-user':'أُغلقت نافذة تسجيل الدخول.',
+ 'auth/popup-blocked':'اسمح بالنوافذ المنبثقة أو تابع بالبريد.',
+ 'auth/account-exists-with-different-credential':'استخدم طريقة الدخول الأصلية المرتبطة بهذا البريد.',
+ 'auth/weak-password':'اختر كلمة مرور أقوى.',
+ 'auth/network-request-failed':'تحقق من اتصالك بالإنترنت.'
+}
+const providerOptions=[
+ ['google','Google',()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p}],
+ ['github','GitHub',()=>{const p=new GithubAuthProvider();p.addScope('user:email');return p}],
+ ['apple','Apple',()=>{const p=new OAuthProvider('apple.com');p.addScope('email');return p}],
+ ['twitter','X',()=>new TwitterAuthProvider()]
+]
 function account(){
- panel.innerHTML='<h2>Sign in</h2><form><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Password<input name="pass" type="password" required autocomplete="current-password"></label><small hidden>Choose a separate password of at least 8 characters.</small><button type="submit">Sign in</button></form>';
- if(login&&location.search.includes('service='))el(panel,'p',tr('Sign in to send your message and follow replies here.','سجّل الدخول لإرسال رسالتك ومتابعة الردود هنا.'))
- const form=panel.querySelector('form'),{email,pass}=form.elements,submit=form.querySelector('button');
- let creating=false;
- const change=el(form,'button','Create account');change.type='button';
- const reset=action(form,'Forgot password?',async()=>{if(!email.reportValidity())return;await sendPasswordResetEmail(auth,email.value.trim());notice('If this email has an account, check your inbox for a reset link.')});
- reset.className='reset';
- change.onclick=()=>{
-  if(submit.disabled)return;
-  creating=!creating;notice('');
-  panel.querySelector('h2').textContent=submit.textContent=creating?'Create account':'Sign in';
-  change.textContent=creating?'Back to sign in':'Create account';
-  reset.hidden=creating;form.querySelector('small').hidden=!creating;
-  pass.value='';pass.autocomplete=creating?'new-password':'current-password';
-  if(creating)pass.minLength=8;else pass.removeAttribute('minlength');
-  (email.value?pass:email).focus()
- };
+ const shell=el(panel,'div');shell.className='access-options';shell.dir=rtl?'rtl':'ltr';shell.lang=rtl?'ar':'en'
+ const title=el(shell,'h2',tr('Sign in or create an account','الدخول أو إنشاء حساب'))
+ if(login&&location.search.includes('service='))el(shell,'p',tr('Continue to write your message.','تابع لكتابة رسالتك.'))
+ const options=el(shell,'div');options.className='methods'
+ const mailIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/></svg>'
+ function method(key,label,fn){
+ const b=action(options,'',fn);b.className='auth-method '+key
+ if(key==='email')b.innerHTML=mailIcon
+ else {const logo=el(b,'img');logo.alt='';logo.width=21;logo.height=21;logo.referrerPolicy='no-referrer';logo.onerror=()=>logo.remove();logo.src='https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/'+key+'.svg'}
+ el(b,'span',label);return b
+ }
+ for(const [key,name,provider] of providerOptions){
+ if(!activeMethods.includes(key))continue
+ method(key,tr('Continue with ','المتابعة باستخدام ')+name,async()=>{
+ for(const b of options.querySelectorAll('button'))b.disabled=true
+ try{await signInWithPopup(auth,provider())}
+ finally{for(const b of options.querySelectorAll('button'))b.disabled=false}
+ })
+ }
+ const emailButton=method('email',tr('Continue with email','المتابعة بالبريد الإلكتروني'),()=>show(false))
+ const signup=el(shell,'div');signup.className='signup'
+ el(signup,'span',tr('New here?','أول مرة هنا؟'))
+ const create=el(signup,'button',tr('Create account','إنشاء حساب'));create.type='button';create.onclick=()=>show(true)
+ const form=el(shell,'form');form.hidden=true
+ const email=field(form,tr('Email','البريد الإلكتروني'),'input',320);email.type='email';email.autocomplete='email';email.dir='ltr'
+ const pass=field(form,tr('Password','كلمة المرور'),'input',4096);pass.type='password';pass.dir='ltr'
+ const hint=el(form,'small',tr('Choose at least 8 characters.','استخدم ٨ أحرف على الأقل.'))
+ const submit=el(form,'button');submit.type='submit'
+ const reset=action(form,tr('Forgot password?','نسيت كلمة المرور؟'),async()=>{
+ if(!email.reportValidity())return
+ await sendPasswordResetEmail(auth,email.value.trim());notice(tr('Check your inbox for a reset link if you have an account.','لو عندك حساب راجع بريدك لرابط إعادة التعيين.'))
+ })
+ reset.className='reset'
+ const toggle=el(form,'button');toggle.type='button';toggle.className='reset'
+ const back=el(form,'button',tr('Back to sign-in options','جميع خيارات الدخول'));back.type='button';back.className='reset'
+ let creating=false
+ function show(mode){
+ creating=mode;options.hidden=signup.hidden=true;form.hidden=false;notice('')
+ title.textContent=submit.textContent=mode?tr('Create account','إنشاء حساب'):tr('Sign in','تسجيل الدخول')
+ toggle.textContent=mode?tr('Already registered? Sign in','عندك حساب؟ سجّل الدخول'):tr('Create account','إنشاء حساب')
+ hint.hidden=!mode;reset.hidden=mode;pass.value='';pass.autocomplete=mode?'new-password':'current-password';pass.minLength=mode?8:1
+ ;(email.value?pass:email).focus()
+ }
+ toggle.onclick=()=>show(!creating)
+ back.onclick=()=>{form.hidden=true;options.hidden=signup.hidden=false;pass.value='';notice('');title.textContent=tr('Sign in or create an account','الدخول أو إنشاء حساب');emailButton.focus()}
  form.onsubmit=e=>{
-  e.preventDefault();if(submit.disabled)return;
-  run(submit,async()=>{
-   if(!creating)return signInWithEmailAndPassword(auth,email.value.trim(),pass.value);
-   const {user}=await createUserWithEmailAndPassword(auth,email.value.trim(),pass.value);
-   try{await sendEmailVerification(user);notice('Check your inbox to verify your email. Then refresh this page.')}
-   catch{notice('Account created. Use Send verification email to request a new link.')}
-  })
- };
- if(GOOGLE_ENABLED)action(form,'Continue with Google',()=>signInWithPopup(auth,new GoogleAuthProvider()));
+ e.preventDefault();if(submit.disabled)return
+ run(submit,async()=>{
+ if(!creating)return signInWithEmailAndPassword(auth,email.value.trim(),pass.value)
+ const {user}=await createUserWithEmailAndPassword(auth,email.value.trim(),pass.value)
+ try{await sendEmailVerification(user);notice(tr('Check your inbox to verify your email. Then refresh this page.','افتح رسالة تأكيد البريد ثم حدّث الصفحة.'))}
+ catch{notice(tr('Account created. Request a new verification email.','تم إنشاء الحساب. اطلب رسالة تأكيد جديدة.'))}
+ })
+ }
 }
 function application(user){
  const form=document.querySelector('#apply').content.cloneNode(true).querySelector('form');
@@ -262,10 +305,11 @@ async function render(user){
  if(v!==version||!token.claims.email)return
  return set(path('members/'+user.uid),{email:token.claims.email,verified:token.claims.email_verified===true,signedIn:token.claims.auth_time})
  }).catch(()=>{if(v===version)el(panel,'small',tr('Account activity unavailable','تعذّر تحديث نشاط الحساب'))})
+ if(!user.email){el(panel,'p',tr('This provider did not share an email. Sign out and continue with your email.','لم نحصل على بريد من مزود الدخول. سجّل الخروج ثم استخدم البريد الإلكتروني.'));return}
  if(!user.emailVerified){
- el(panel,'p','Verify your email before submitting. After opening the link in your inbox, refresh this page.');
- action(panel,'Send verification email',async()=>{await sendEmailVerification(user);notice('Check your inbox.')});
- action(panel,'Refresh',()=>location.reload());return
+ el(panel,'p',tr('Verify your email before submitting. After opening the link in your inbox, refresh this page.','أكد بريدك الإلكتروني من الرسالة ثم حدّث الصفحة قبل التقديم.'));
+ action(panel,tr('Send verification email','إرسال رسالة تأكيد'),async()=>{await sendEmailVerification(user);notice('Check your inbox.')});
+ action(panel,tr('Refresh','تحديث'),async()=>{await user.reload();await user.getIdToken(true);location.reload()});return
  }
  const mine=(await get(path('applications/'+user.uid))).val()||{};
  if(v!==version)return;
@@ -274,5 +318,6 @@ async function render(user){
  try{await get(path('review'));admin=true}catch{}
  if(v===version)dashboard(user,admin,mine)
 }
-const GOOGLE_ENABLED=false;
+const activeMethods=[];
+auth.languageCode=rtl?"ar":"en";
 onAuthStateChanged(auth,user=>render(user).catch(()=>notice('Could not load your account. Refresh to retry.')));
