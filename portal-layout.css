@@ -34,3 +34,23 @@ body[data-page=login] h1{font-size:clamp(32px,5vw,48px)}
 body[data-page=login] p{margin:16px auto}
 body[data-page=login] form{text-align:start}
 button:focus-visible,input:focus-visible{outline:2px solid #00e5ff}
+
+body.workspace[data-page=login] main{max-width:1180px;text-align:start;padding:38px 5%}
+.workspace .intro{display:none}.workspace .access{padding:clamp(16px,3vw,40px)}
+.workspace #panel>section{margin-top:30px}.workspace [hidden]{display:none!important}
+.workspace .metrics,.workspace .switches{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.metrics div{flex:1 1 145px;padding:18px;background:linear-gradient(135deg,#0d2430,#10121f);border:1px solid #263d50;border-radius:14px}
+.metrics strong{display:block;font-size:34px;color:#88eeff;margin-top:8px}
+.workspace #panel button{width:auto;cursor:pointer;padding:11px 16px;font-size:14px;border-radius:10px}
+.workspace .switches button{color:#d2e0f6;background:#121c29;border:1px solid #293a50}
+.workspace .switches [aria-pressed=true]{background:#9eeefe;color:#04111b}
+.workspace #panel article,.workspace details{border:1px solid #2a3a50;border-radius:14px;background:#0b111d;padding:18px;margin:14px 0;overflow-wrap:anywhere}
+.workspace #panel article.staff{border-inline-start:3px solid #00e5ff;background:#0a1f2a}
+.workspace summary{cursor:pointer;line-height:1.8;font-weight:600}
+.workspace summary span{display:block;color:#a5bcd6;font-size:14px;font-weight:400}
+.workspace #panel p{white-space:pre-wrap;max-width:85ch;margin:14px 0;font-size:16px}
+.workspace form{max-width:760px;text-align:start!important;margin-block:20px}
+.workspace form input,.workspace textarea,.workspace select{display:block;margin-top:7px}
+.workspace #panel article button,.workspace details button{margin-inline-end:8px;margin-block:5px}
+.workspace h2,.workspace h3{letter-spacing:normal}
+@media(max-width:540px){.workspace .metrics div{flex:1 1 40%;padding:12px}.workspace #panel article,.workspace details{padding:12px}.workspace #panel button{padding:10px;font-size:13px}}
