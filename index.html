@@ -19,7 +19,9 @@ footer{font-size:14px;flex-wrap:wrap;color:#94a3b8;padding:36px 0}footer span{ma
 @media(max-width:420px){.bar .btn{display:none}.hero .row{flex-direction:column}.pillars{grid-template-columns:1fr}.pillars a{font-size:15px}.pillars br{display:none}}
 .posts{padding-block:22px;overflow-wrap:anywhere}.inner .posts{width:100%;margin:0}.posts p{white-space:pre-wrap}.services{gap:16px}.services article{padding:24px}.services .icon{float:inline-end;margin-inline-start:10px}.services h2{margin-top:0}.services article p{min-height:3em}.services a{font-size:14px}
 .filters{gap:8px}.filters button{border-radius:24px;padding:9px 17px;border:1px solid #34465a}.filters button[aria-pressed=true]{background:#a8efff;color:#04111b}
-</style></head><body><header></header><main></main><footer></footer>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.skip-link{position:absolute;top:8px;inset-inline-start:12px;z-index:20;padding:12px;background:#fff;color:#06070a;transform:translateY(-150%)}.skip-link:focus{transform:none}.art [hidden],article[hidden]{display:none!important}
+</style></head><body><a class="skip-link" href="#main-content" id="skip-main">Skip to content / انتقل للمحتوى</a><header></header><main id="main-content" tabindex="-1"></main><footer></footer>
 <script type="module">
 const $=s=>document.querySelector(s)
 let ar=localStorage.getItem('nt-lang')==='ar',clean=()=>{}
@@ -154,11 +156,13 @@ if(id==='services'){
 }
 loadPosts(id,$('main').firstElementChild)
 if(id==='home')cube($('.art')).catch(()=>{})
+$('#skip-main').textContent=t('Skip to content|انتقل للمحتوى')
 scrollTo(0,0)
 }
 document.addEventListener('click',e=>document.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('a'))d.open=false}))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');document.querySelectorAll('details').forEach(d=>d.open=false)}})
 document.addEventListener('click',e=>{if(e.target.closest('a')){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}})
+document.getElementById('skip-main').addEventListener('click',e=>{e.preventDefault();$('main').focus();$('main').scrollIntoView()})
 window.onhashchange=render
 async function cube(host){
 if(matchMedia('(max-width:800px),(prefers-reduced-motion:reduce)').matches||navigator.deviceMemory<4||navigator.connection?.saveData)return
