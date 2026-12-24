@@ -372,7 +372,12 @@ function dashboard(user,isAdmin,mine){
  const max=Math.max(1,...values)
  for(const [i,month] of ['September','October','November','December'].entries()){
  const row=el(history,'article')
- el(row,'strong',month+' 2026 · '+(i===3?(amount.value===''?'—':total.textContent):'
+ el(row,'strong',month+' 2026 · '+(i===3?(amount.value===''?'—':total.textContent):String.fromCharCode(36)+values[i].toLocaleString('en-US')))
+ el(row,'small',i===3?' · '+tr('Manual preview','معاينة يدوية'):' · '+tr('Sample data','بيانات تجريبية'))
+ const bar=el(row,'progress');bar.max=max;bar.value=values[i];bar.style.width='100%';bar.setAttribute('aria-label',month)
+ }
+ }
+ amount.oninput=drawProfit;drawProfit()
  if(Object.keys(catalog).length)refreshAdmin()
  threads(inbox,user,true)
  const applicationsSearch=el(applications,'input');applicationsSearch.placeholder=tr('Name, email, area or status','اسم أو بريد أو تخصص أو حالة')
