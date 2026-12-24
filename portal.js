@@ -359,15 +359,15 @@ function dashboard(user,isAdmin,mine){
  refreshAdmin=priceManager(tab(tr('Pricing','إدارة الأسعار')))
 
  const profits=tab(tr('Company Profits','أرباح الشركة'))
- el(profits,'h3',tr('Company profits · USD','أرباح الشركة بالدولار'))
+ el(profits,'h3',tr('Company profits · US dollars','أرباح الشركة بالدولار الأمريكي'))
  el(profits,'p',tr('Demo data only — not verified financial results.','بيانات تجريبية فقط — ليست نتائج مالية مؤكدة.'))
  const figures=[['September',5000],['October',7000],['November',8000],['December',11000]]
  const totals=el(profits,'div');totals.className='metrics'
- for(const [label,value] of [[tr('December 2026','ديسمبر 2026'),'$11,000'],[tr('Four-month total','إجمالي أربعة أشهر'),'$31,000'],[tr('Monthly growth','النمو الشهري'),'+37.5%']]){
+ for(const [label,value] of [[tr('December 2026','ديسمبر 2026'),tr('11,000 US dollars','11,000 دولار أمريكي')],[tr('Four-month total','إجمالي أربعة أشهر'),tr('31,000 US dollars','31,000 دولار أمريكي')],[tr('Monthly growth','النمو الشهري'),'+37.5%']]){
  const item=el(totals,'div');el(item,'small',label);el(item,'strong',value)
  }
  for(const [month,amount] of figures){
- const row=el(profits,'article');el(row,'strong',month+' 2026 · USD '+amount.toLocaleString('en-US'))
+ const row=el(profits,'article');el(row,'strong',month+' 2026 · '+amount.toLocaleString('en-US')+tr(' US dollars',' دولار أمريكي'))
  const bar=el(row,'progress');bar.max=11000;bar.value=amount;bar.style.width='100%';bar.setAttribute('aria-label',month+' demo profit')
  }
 
