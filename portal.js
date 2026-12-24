@@ -367,7 +367,9 @@ function dashboard(user,isAdmin,mine){
  const item=el(totals,'div');el(item,'small',label);el(item,'strong',value)
  }
  for(const [month,amount] of figures){
- const row=el(profits,'article');el(row,'strong',month+' 2026 · 
+ const row=el(profits,'article');el(row,'strong',month+' 2026 · USD '+amount.toLocaleString('en-US'))
+ const bar=el(row,'progress');bar.max=11000;bar.value=amount;bar.style.width='100%';bar.setAttribute('aria-label',month+' demo profit')
+ }
 
  if(Object.keys(catalog).length)refreshAdmin()
  threads(inbox,user,true)
