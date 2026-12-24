@@ -358,26 +358,6 @@ function dashboard(user,isAdmin,mine){
  const inbox=tab(tr('Inbox','الوارد')),applications=tab(tr('Applications','التقديمات')),accounts=tab(tr('Accounts','الحسابات')),posts=tab(tr('Website content','محتوى الموقع'))
  refreshAdmin=priceManager(tab(tr('Pricing','إدارة الأسعار')))
 
- const profit=tab(tr('Company Profit','أرباح الشركة'))
- el(profit,'h3',tr('Financial overview','نظرة مالية'))
- el(profit,'p',tr('Preview only — historical figures are illustrative. Enter your current monthly profit locally to preview the layout.','معاينة فقط — الأرقام التاريخية تجريبية. أدخل أرباح الشهر الحالي لمعاينة التصميم.'))
- const amount=field(profit,tr('December 2026 profit (USD)','أرباح ديسمبر 2026 بالدولار'),'input',16)
- amount.type='number';amount.min='0';amount.step='0.01'
- const total=el(profit,'h2','—')
- const history=el(profit,'div')
- function drawProfit(){
- total.textContent=amount.value!==''?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(amount.value)):'—'
- history.replaceChildren()
- const values=[5000,7000,8000,amount.value===''?0:Number(amount.value)]
- const max=Math.max(1,...values)
- for(const [i,month] of ['September','October','November','December'].entries()){
- const row=el(history,'article')
- el(row,'strong',month+' 2026 · '+(i===3?(amount.value===''?'—':total.textContent):String.fromCharCode(36)+values[i].toLocaleString('en-US')))
- el(row,'small',i===3?' · '+tr('Manual preview','معاينة يدوية'):' · '+tr('Sample data','بيانات تجريبية'))
- const bar=el(row,'progress');bar.max=max;bar.value=values[i];bar.style.width='100%';bar.setAttribute('aria-label',month)
- }
- }
- amount.oninput=drawProfit;drawProfit()
  if(Object.keys(catalog).length)refreshAdmin()
  threads(inbox,user,true)
  const applicationsSearch=el(applications,'input');applicationsSearch.placeholder=tr('Name, email, area or status','اسم أو بريد أو تخصص أو حالة')
